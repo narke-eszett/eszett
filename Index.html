@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Word Cards</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #222;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 25px 18px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .login {
+      margin-bottom: 25px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin: 5px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .login-btn {
+      background: #222;
+      color: white;
+    }
+
+    .mode-btn {
+      background: white;
+      border: 1px solid #ddd;
+    }
+
+    .mode-btn.active {
+      background: #222;
+      color: white;
+    }
+
+    .card {
+      background: white;
+      border-radius: 25px;
+      padding: 55px 20px;
+      margin: 25px 0;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .word {
+      font-size: 42px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .meaning {
+      font-size: 25px;
+      color: #555;
+    }
+
+    .typing {
+      display: none;
+    }
+
+    input {
+      width: 90%;
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 18px;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .nav button {
+      background: white;
+      border: 1px solid #ddd;
+    }
+
+    .speak {
+      background: #eee;
+    }
+
+    .save {
+      background: #222;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>English Word Cards</h1>
+
+  <div class="login">
+    <button class="login-btn" onclick="login()">
+      Log in
+    </button>
+    <span id="userStatus">Not logged in</span>
+  </div>
+
+  <div>
+    <button class="mode-btn active" id="cardMode" onclick="setMode('card')">
+      Word Cards
+    </button>
+
+    <button class="mode-btn" id="typingMode" onclick="setMode('typing')">
+      Spelling Typing
+    </button>
+  </div>
+
+  <div class="card">
+
+    <div class="word" id="word">
+      apple
+    </div>
+
+    <div class="meaning" id="meaning">
+      사과
+    </div>
+
+    <button class="speak" onclick="speakWord()">
+      🔊 Listen
+    </button>
+
+    <div class="typing" id="typingArea">
+      <input
+        id="answer"
+        type="text"
+        placeholder="Type the spelling"
+        onkeydown="checkEnter(event)"
+      >
+
+      <div class="result" id="result"></div>
+
+      <button class="save" onclick="checkAnswer()">
+        Check
+      </button>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <button onclick="previousWord()">
+      ← Previous
+    </button>
+
+    <button onclick="nextWord()">
+      Next →
+    </button>
+  </div>
+
+  <br>
+
+  <button class="save" onclick="saveProgress()">
+    Save Progress
+  </button>
+
+</div>
+
+
+<script>
+
+const words = [
+  {
+    word: "apple",
+    meaning: "사과"
+  },
+  {
+    word: "beautiful",
+    meaning: "아름다운"
+  },
+  {
+    word: "important",
+    meaning: "중요한"
+  },
+  {
+    word: "environment",
+    meaning: "환경"
+  },
+  {
+    word: "experience",
+    meaning: "경험"
+  }
+];
+
+let current = 0;
+let mode = "card";
+
+function showWord() {
+
+  document.getElementById("word").textContent =
+    words[current].word;
+
+  document.getElementById("meaning").textContent =
+    words[current].meaning;
+
+  document.getElementById("answer").value = "";
+
+  document.getElementById("result").textContent = "";
+}
+
+function nextWord() {
+
+  current++;
+
+  if (current >= words.length) {
+    current = 0;
+  }
+
+  showWord();
+}
+
+function previousWord() {
+
+  current--;
+
+  if (current < 0) {
+    current = words.length - 1;
+  }
+
+  showWord();
+}
+
+function speakWord() {
+
+  const text = words[current].word;
+
+  const speech = new SpeechSynthesisUtterance(text);
+
+  speech.lang = "en-US";
+
+  speechSynthesis.speak(speech);
+}
+
+function setMode(selectedMode) {
+
+  mode = selectedMode;
+
+  const typingArea =
+    document.getElementById("typingArea");
+
+  const cardMode =
+    document.getElementById("cardMode");
+
+  const typingMode =
+    document.getElementById("typingMode");
+
+  if (mode === "typing") {
+
+    typingArea.style.display = "block";
+
+    cardMode.classList.remove("active");
+
+    typingMode.classList.add("active");
+
+  } else {
+
+    typingArea.style.display = "none";
+
+    typingMode.classList.remove("active");
+
+    cardMode.classList.add("active");
+  }
+}
+
+function checkAnswer() {
+
+  const answer =
+    document.getElementById("answer").value.trim().toLowerCase();
+
+  const correct =
+    words[current].word.toLowerCase();
+
+  const result =
+    document.getElementById("result");
+
+  if (answer === correct) {
+
+    result.textContent = "Correct!";
+
+  } else {
+
+    result.textContent = "Try again!";
+  }
+}
+
+function checkEnter(event) {
+
+  if (event.key === "Enter") {
+    checkAnswer();
+  }
+}
+
+function saveProgress() {
+
+  localStorage.setItem(
+    "wordCardProgress",
+    current
+  );
+
+  alert("Progress saved!");
+}
+
+function loadProgress() {
+
+  const saved =
+    localStorage.getItem("wordCardProgress");
+
+  if (saved !== null) {
+    current = Number(saved);
+  }
+
+  showWord();
+}
+
+function login() {
+
+  const name =
+    prompt("Enter your name");
+
+  if (name) {
+
+    localStorage.setItem(
+      "userName",
+      name
+    );
+
+    document.getElementById("userStatus").textContent =
+      "Logged in as " + name;
+  }
+}
+
+function loadUser() {
+
+  const name =
+    localStorage.getItem("userName");
+
+  if (name) {
+
+    document.getElementById("userStatus").textContent =
+      "Logged in as " + name;
+  }
+}
+
+loadProgress();
+loadUser();
+
+</script>
+
+</body>
+</html>
